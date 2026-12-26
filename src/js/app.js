@@ -15,11 +15,12 @@
     reducedMotion = false;
   }
 
-  var state = { filter: 'all', lbIndex: -1 };
+  var state = { filter: 'all', lbIndex: -1, play: 'idle', playTimer: null };
   var lenis = null;
   var dialog = null;
   var lastTrigger = null;
   var preloaders = [];
+  var AUTOPLAY_MS = 5000;
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -323,7 +324,15 @@
 
   function stepPhoto(delta) {
     if (!dialog || !dialog.open) return;
-    showPhoto(state.lbIndex + delta);
+    if (state.play === 'playing') {
+      showPhoto(state.lbIndex + delta);
+      scheduleNext();
+    } else if (state.play === 'paused') {
+      showPhoto(state.lbIndex + delta);
+    } else {
+      if (state.play === 'ended') setPlayState('idle');
+      showPhoto(state.lbIndex + delta);
+    }
   }
 
   function openLightbox(id, trigger) {
@@ -331,6 +340,8 @@
     var index = photoIndex(id);
     if (index < 0) return;
     lastTrigger = trigger || document.activeElement;
+    clearPlayTimer();
+    setPlayState('idle');
     showPhoto(index);
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
@@ -393,6 +404,7 @@
     $('#lb-close').addEventListener('click', closeLightbox);
     $('#lb-prev').addEventListener('click', function () { stepPhoto(-1); });
     $('#lb-next').addEventListener('click', function () { stepPhoto(1); });
+    $('#lb-play').addEventListener('click', handlePlayButton);
 
     dialog.addEventListener('click', function (event) {
       if (isBackdropTarget(event.target)) closeLightbox();
@@ -405,6 +417,9 @@
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
         stepPhoto(-1);
+      } else if (event.code === 'Space' || event.key === ' ') {
+        event.preventDefault();
+        handlePlayButton();
       }
     });
 
@@ -432,9 +447,116 @@
     }
   }
 
-  /* hooks filled in by the slideshow / motion tasks */
-  function stopPlay() {}
-  function afterShowPhoto() {}
+  /* ------------------------------------------------------------------ *
+   * Auto slideshow: Ken Burns, ticks, pause/resume, end state & replay
+   * ------------------------------------------------------------------ */
+
+  function initTicks() {
+    var wrap = $('#lb-ticks');
+    if (!wrap) return;
+    wrap.textContent = '';
+    for (var i = 0; i < photos.length; i++) {
+      var tick = document.createElement('span');
+      tick.className = 'lb-tick';
+      wrap.appendChild(tick);
+    }
+  }
+
+  function updateTicks() {
+    $$('#lb-ticks .lb-tick').forEach(function (tick, i) {
+      tick.classList.toggle('is-done', i < state.lbIndex);
+      tick.classList.toggle('is-current', i === state.lbIndex);
+    });
+  }
+
+  function autoplayMs() {
+    var fromBody = Number(document.body.dataset.autoplayMs);
+    if (fromBody > 0) return fromBody;
+    var fromSite = Number(site.autoplay_ms);
+    return fromSite > 0 ? fromSite : 5000;
+  }
+
+  function clearPlayTimer() {
+    if (state.playTimer) {
+      window.clearTimeout(state.playTimer);
+      state.playTimer = null;
+    }
+  }
+
+  function setPlayState(next) {
+    state.play = next;
+    var btn = $('#lb-play');
+    var img = $('#lb-img');
+    var status = $('#lb-status');
+    if (next !== 'playing') clearPlayTimer();
+    if (dialog) {
+      if (next === 'ended') dialog.dataset.ended = 'true';
+      else delete dialog.dataset.ended;
+    }
+    if (btn) {
+      btn.setAttribute('aria-pressed', next === 'playing' || next === 'paused' ? 'true' : 'false');
+      btn.textContent =
+        next === 'playing' ? '暂停' : next === 'paused' ? '继续' : next === 'ended' ? '重播' : '自动放映';
+    }
+    if (status) status.textContent = next === 'ended' ? '放映结束' : next === 'paused' ? '已暂停' : '';
+    if (img) {
+      img.classList.remove('is-kenburns');
+      if (next === 'playing' && !reducedMotion) {
+        img.style.setProperty('--autoplay-ms', AUTOPLAY_MS + 'ms');
+        void img.offsetWidth;
+        img.classList.add('is-kenburns');
+      }
+    }
+  }
+
+  function scheduleNext() {
+    clearPlayTimer();
+    state.playTimer = window.setTimeout(function () {
+      state.playTimer = null;
+      if (state.play !== 'playing') return;
+      if (state.lbIndex >= photos.length - 1) {
+        setPlayState('ended');
+        return;
+      }
+      showPhoto(state.lbIndex + 1);
+      scheduleNext();
+    }, AUTOPLAY_MS);
+  }
+
+  function startPlay() {
+    if (!dialog || !dialog.open) return;
+    if (state.play === 'ended' || state.lbIndex >= photos.length - 1) showPhoto(0);
+    AUTOPLAY_MS = autoplayMs();
+    setPlayState('playing');
+    scheduleNext();
+  }
+
+  function pausePlay() {
+    if (state.play !== 'playing') return;
+    setPlayState('paused');
+  }
+
+  function resumePlay() {
+    if (state.play !== 'paused') return;
+    AUTOPLAY_MS = autoplayMs();
+    setPlayState('playing');
+    scheduleNext();
+  }
+
+  function stopPlay() {
+    clearPlayTimer();
+    if (state.play !== 'idle') setPlayState('idle');
+  }
+
+  function handlePlayButton() {
+    if (!dialog || !dialog.open) return;
+    if (state.play === 'playing') pausePlay();
+    else if (state.play === 'paused') resumePlay();
+    else startPlay();
+  }
+
+  /* hooks filled in by the motion task */
+  function afterShowPhoto() { updateTicks(); }
   function initMotion() {}
 
   function init() {
@@ -443,6 +565,7 @@
     readInitialFilter();
     renderFilmstrip();
     initFilmstrip();
+    initTicks();
     bindLightbox();
     initMotion();
   }

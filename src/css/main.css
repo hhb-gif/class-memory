@@ -865,6 +865,21 @@ dialog.lightbox:not([open]) { display: none; }
   .lb-arrow { width: 44px; height: 52px; }
 }
 
+/* ==========================================================================
+   Part 5 (Task 8): auto slideshow — Ken Burns
+   ========================================================================== */
+.lb-img.is-kenburns {
+  animation: lb-kenburns var(--autoplay-ms, 5000ms) linear forwards;
+  transform-origin: center center;
+  will-change: transform;
+}
+@keyframes lb-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+#lightbox[data-ended="true"] .lb-ticks .lb-tick.is-done,
+#lightbox[data-ended="true"] .lb-ticks .lb-tick.is-current { background: var(--gold); }
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -872,4 +887,5 @@ dialog.lightbox:not([open]) { display: none; }
   .tab, .tab::after, .card-media img, .film-toggle, .film-item img,
   .lb-icon, .lb-arrow, .lb-btn, .lb-tick { transition-duration: .001ms; }
   .hero-cta:hover { transform: none; }
+  .lb-img.is-kenburns { animation: none !important; transform: none !important; }
 }
