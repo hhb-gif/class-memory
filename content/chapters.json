@@ -1,0 +1,8 @@
+[
+  { "slug": "classroom", "no": "01", "name": "教室", "en": "CLASSROOM", "blurb": "黑板、课桌和没写完的卷子" },
+  { "slug": "sports", "no": "02", "name": "运动会", "en": "SPORTS DAY", "blurb": "跑道、球场和看台" },
+  { "slug": "stage", "no": "03", "name": "晚会", "en": "STAGE", "blurb": "灯光亮起的几个小时" },
+  { "slug": "labor", "no": "04", "name": "劳动实践", "en": "HANDS-ON", "blurb": "大棚、玉米地，还有掰下来的玉米" },
+  { "slug": "graduation", "no": "05", "name": "毕业", "en": "GRADUATION", "blurb": "谢幕、合照和新的开始" },
+  { "slug": "misc", "no": "06", "name": "其他", "en": "MOMENTS", "blurb": "零散的自拍、海报和小画面" }
+]
