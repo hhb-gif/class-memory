@@ -1,0 +1,15 @@
+{
+  "name": "class-memory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "python scripts/fetch_photos.py",
+    "assets": "python scripts/prepare_assets.py",
+    "fonts": "python scripts/subset_fonts.py",
+    "vendor": "node scripts/copy_vendor.mjs",
+    "build": "node scripts/build.mjs",
+    "all": "python scripts/prepare_assets.py && python scripts/subset_fonts.py && node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test --test-concurrency=1 tests/"
+  }
+}
