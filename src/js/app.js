@@ -684,6 +684,71 @@
 
   function afterShowPhoto() { updateTicks(); }
 
+  /* ------------------------------------------------------------------ *
+   * Cinema cover: aim the projector beam at the lens and the cover photo
+   * ------------------------------------------------------------------ */
+
+  function offsetWithin(el, ancestor) {
+    var x = 0;
+    var y = 0;
+    var node = el;
+    while (node && node !== ancestor) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+      node = node.offsetParent;
+    }
+    return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight };
+  }
+
+  /* Layout boxes (not getBoundingClientRect) so the GSAP intro transforms never skew the aim. */
+  function updateBeam() {
+    var hero = $('.hero');
+    var beam = $('.hero-beam');
+    var lens = $('.projector-lens');
+    var figure = $('.hero-figure');
+    if (!hero || !beam || !lens || !figure) return;
+    var l = offsetWithin(lens, hero);
+    var f = offsetWithin(figure, hero);
+    if (!l.w || !f.w) return;
+    var x0 = l.x + l.w / 2;
+    var y0 = l.y + l.h / 2;
+    var farLeft = f.x + f.w * 0.05;
+    var farRight = f.x + f.w + 46;
+    var topY = f.y - 28;
+    var botY = f.y + f.h + 28;
+    var points = [
+      [x0, y0 - 4],
+      [farLeft, topY],
+      [farRight, topY - 12],
+      [farRight, botY + 12],
+      [farLeft, botY],
+      [x0, y0 + 4],
+    ];
+    beam.style.clipPath =
+      'polygon(' +
+      points
+        .map(function (pt) { return pt[0].toFixed(1) + 'px ' + pt[1].toFixed(1) + 'px'; })
+        .join(', ') +
+      ')';
+  }
+
+  function initHeroStage() {
+    updateBeam();
+    var raf = null;
+    var schedule = function () {
+      if (raf) return;
+      raf = window.requestAnimationFrame(function () {
+        raf = null;
+        updateBeam();
+      });
+    };
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(schedule);
+    }
+  }
+
   function bindSmoothAnchors() {
     document.addEventListener('click', function (event) {
       var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
@@ -722,6 +787,7 @@
       .from('.hero-sub', { y: 12, opacity: 0, duration: 0.55, clearProps: 'opacity,transform' }, 0.24)
       .from('.hero-meta', { y: 12, opacity: 0, duration: 0.55, clearProps: 'opacity,transform' }, 0.32)
       .from('.hero-cta', { y: 12, opacity: 0, duration: 0.55, clearProps: 'opacity,transform' }, 0.4)
+      .from('.projector', { y: 16, opacity: 0, duration: 0.6, clearProps: 'opacity,transform' }, 0.46)
       .from('.hero-index', { y: 10, opacity: 0, duration: 0.5, clearProps: 'opacity,transform' }, 0.5);
   }
 
@@ -793,6 +859,7 @@
   }
 
   function init() {
+    initHeroStage();
     renderWall();
     bindFilters();
     readInitialFilter();

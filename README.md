@@ -16,8 +16,8 @@ npm run serve    # http://127.0.0.1:4173
 
 ## 页面里有什么
 
-1. **书眉 + 封面 Hero**：主标题「山水一程 / 后会仍有期」，主图压在暖米白纸面上，左上角一小条胶带（全站唯一一处胶带）。
-2. **「正在放映」**：深墨底双排自动滚动照片带，悬停暂停，可手动暂停/播放，点任意照片开灯箱。
+1. **书眉 + 封面（星空放映厅）**：书眉、封面与照片带同处一块深夜星空背景（`.night`）；左侧乳白大标题「山水一程 / 后会仍有期」与红色按钮，左下是线稿**放映机**（SVG），镜头处有暖色光晕，一束暖光（`.hero-beam`，JS 按镜头与照片位置实时计算多边形）打向右侧**略微倾斜（-2.2°）**的封面照片；照片带纸边相框、暖色泛光，左上角保留全站唯一一条胶带。星点、光束呼吸、镜头光晕都有轻微动画，减弱动效时全部关闭。
+2. **「正在放映」**：同一片星空下的双排自动滚动照片带（不再切换成另一块底色），悬停暂停，可手动暂停/播放，点任意照片开灯箱。
 3. **照片墙**：CSS columns 瀑布流（4/3/2 列），按 6 个章节筛选（教室 / 运动会 / 晚会 / 劳动实践 / 毕业 / 其他），筛选状态写入 `?chapter=`，刷新或分享链接可恢复。
 4. **灯箱**：`<dialog>` 大图，键盘 `←/→/Esc`、空格、触摸左右滑、点背景关闭，下载原图（`originals/`），`自动放映`（5 秒一张，Ken Burns 慢推近、进度刻度、暂停/继续、停在最后一张并提供重播）。
 5. **尾声**：手写体「未完待续」+ 上传功能筹备说明 + 隐私提示。
@@ -120,7 +120,7 @@ class-memory/
 
 ## 设计与技术要点
 
-- **风格**：毕业年刊 / 校刊特辑。暖米白纸面（`#F3EEE5`）+ 纸纹噪点、墨色文字、校服红（`#B23A2E`）点睛；细线、书眉、章节号等编辑元素做装饰，全站只有封面一处胶带。
+- **风格**：开场是星空放映厅——深夜蓝黑底（`#070B16`）+ 程序生成的双层星点平铺图（CSS data-URI SVG）+ 几颗闪烁亮星，线稿放映机与暖色光束把视线引向倾斜的封面照片；往下走过「正在放映」的照片带后，灯光亮起，回到暖米白纸面（`#F3EEE5`）+ 纸纹噪点 + 校服红（`#B23A2E`）的毕业年刊照片墙与尾声。全站只有封面一处胶带。
 - **零外部请求**：字体、GSAP 3.15、Lenis 1.3、图片全部同源；不加载 Google Fonts、统计脚本或任何第三方资源。
 - **渐进增强**：页面文字与章节在构建期直出；无 JS 时封面、尾声、`<noscript>` 相册仍可见；vendor 脚本被拦截时照片墙/灯箱照常工作（`app.js` 对每个库都做存在性判断）。
 - **动效**：GSAP 封面入场、ScrollTrigger 卡片与标题滚动显现、Flip 筛选重排、Lenis 平滑滚动（滚动锚点）。`prefers-reduced-motion: reduce` 时不初始化 Lenis/入场/Ken Burns，照片带默认暂停但可手动播放。
@@ -136,7 +136,7 @@ npm test
 ```
 
 - 内容/资产/构建（`node:test`）：`tests/pipeline.test.mjs`、`tests/content.test.mjs`、`tests/assets.test.mjs`、`tests/build.test.mjs`。
-- 浏览器端到端（Playwright Chromium）：`tests/e2e-gallery.test.mjs`、`e2e-film.test.mjs`、`e2e-lightbox.test.mjs`、`e2e-autoplay.test.mjs`、`e2e-motion.test.mjs`、`e2e-responsive.test.mjs`（会把 4 个宽度的截图写到 `reports/screenshots/`）。
+- 浏览器端到端（Playwright Chromium）：`tests/e2e-hero.test.mjs`（星空放映厅封面：`.night` 包裹范围、放映机位置、光束多边形对准镜头与照片、倾斜角度、减弱动效、无 JS 兜底）、`e2e-gallery.test.mjs`、`e2e-film.test.mjs`、`e2e-lightbox.test.mjs`、`e2e-autoplay.test.mjs`、`e2e-motion.test.mjs`、`e2e-responsive.test.mjs`（会把 4 个宽度的截图写到 `reports/screenshots/`）。
 - Playwright 复用本机已有安装：默认 `E:/OpenCode/projects/prompt-party/node_modules/playwright`；换机器时设环境变量 `PLAYWRIGHT_PATH`，或在项目里 `npm i -D playwright`。
 
 ## 部署

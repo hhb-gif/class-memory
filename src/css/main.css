@@ -94,7 +94,7 @@ body::before {
   background-size: 200px 200px;
 }
 
-body > header,
+.night,
 body > main,
 body > footer { position: relative; z-index: 1; }
 
@@ -901,4 +901,179 @@ dialog.lightbox:not([open]) { display: none; }
   .lb-icon, .lb-arrow, .lb-btn, .lb-tick { transition-duration: .001ms; }
   .hero-cta:hover { transform: none; }
   .lb-img.is-kenburns { animation: none !important; transform: none !important; }
+}
+
+/* ==========================================================================
+   Part 6 (Cinema cover): night-sky screening room
+   Masthead + hero + film strip live inside .night; the photo wall below stays on paper.
+   ========================================================================== */
+.night {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  color: var(--film-ink);
+  background-color: #070B16;
+  background-image:
+    radial-gradient(900px 520px at 82% 12%, rgba(64, 92, 160, .30), transparent 65%),
+    radial-gradient(720px 440px at 4% 74%, rgba(178, 58, 46, .12), transparent 70%),
+    radial-gradient(1100px 520px at 50% 104%, rgba(6, 8, 14, .65), transparent 70%),
+    linear-gradient(180deg, #04050A 0%, #070B16 32%, #0B1122 60%, #0D1120 84%, #0A0C13 100%);
+}
+/* Two tiled, procedurally generated star fields (small + brighter coarse layer). */
+.night::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Ccircle cx='285.0' cy='179.8' r='2.1' fill='%23E6EEFF' fill-opacity='0.46'/%3E%3Ccircle cx='204.3' cy='9.7' r='0.5' fill='%23FFE9C4' fill-opacity='0.25'/%3E%3Ccircle cx='339.1' cy='417.6' r='0.6' fill='%23E6EEFF' fill-opacity='0.66'/%3E%3Ccircle cx='477.1' cy='282.0' r='0.8' fill='%23FFF4DF' fill-opacity='0.57'/%3E%3Ccircle cx='114.1' cy='407.7' r='2.1' fill='%23FFE9C4' fill-opacity='0.62'/%3E%3Ccircle cx='155.2' cy='266.2' r='0.8' fill='%23FFE9C4' fill-opacity='0.8'/%3E%3Ccircle cx='268.2' cy='391.2' r='0.9' fill='%23FFE9C4' fill-opacity='0.66'/%3E%3Ccircle cx='206.6' cy='321.3' r='0.6' fill='%23E6EEFF' fill-opacity='0.54'/%3E%3Ccircle cx='445.9' cy='137.3' r='1.0' fill='%23FFE9C4' fill-opacity='0.79'/%3E%3Ccircle cx='84.9' cy='325.1' r='1.1' fill='%23FFF4DF' fill-opacity='0.58'/%3E%3Ccircle cx='166.9' cy='454.9' r='0.8' fill='%23FFFFFF' fill-opacity='0.71'/%3E%3Ccircle cx='505.6' cy='11.4' r='1.1' fill='%23FFF4DF' fill-opacity='0.86'/%3E%3Ccircle cx='226.9' cy='150.9' r='0.5' fill='%23FFFFFF' fill-opacity='0.64'/%3E%3Ccircle cx='376.7' cy='395.1' r='0.9' fill='%23FFFFFF' fill-opacity='0.36'/%3E%3Ccircle cx='493.5' cy='267.7' r='0.5' fill='%23FFE9C4' fill-opacity='0.27'/%3E%3Ccircle cx='192.2' cy='34.2' r='0.8' fill='%23FFFFFF' fill-opacity='0.44'/%3E%3Ccircle cx='66.0' cy='58.6' r='0.7' fill='%23FFE9C4' fill-opacity='0.82'/%3E%3Ccircle cx='450.1' cy='104.9' r='1.45' fill='%23E6EEFF' fill-opacity='0.44'/%3E%3Ccircle cx='118.0' cy='428.6' r='0.5' fill='%23E6EEFF' fill-opacity='0.49'/%3E%3Ccircle cx='163.7' cy='356.3' r='0.5' fill='%23FFE9C4' fill-opacity='0.61'/%3E%3Ccircle cx='153.0' cy='460.9' r='0.9' fill='%23FFFFFF' fill-opacity='0.54'/%3E%3Ccircle cx='226.1' cy='196.7' r='1.25' fill='%23FFFFFF' fill-opacity='0.78'/%3E%3Ccircle cx='342.2' cy='202.5' r='0.7' fill='%23FFE9C4' fill-opacity='0.39'/%3E%3Ccircle cx='210.0' cy='267.1' r='0.6' fill='%23FFE9C4' fill-opacity='0.35'/%3E%3Ccircle cx='473.6' cy='230.3' r='0.8' fill='%23FFE9C4' fill-opacity='0.66'/%3E%3Ccircle cx='90.3' cy='337.1' r='1.0' fill='%23FFFFFF' fill-opacity='0.39'/%3E%3Ccircle cx='495.3' cy='237.0' r='1.45' fill='%23FFE9C4' fill-opacity='0.87'/%3E%3Ccircle cx='359.6' cy='28.3' r='0.9' fill='%23FFF4DF' fill-opacity='0.43'/%3E%3Ccircle cx='60.9' cy='365.3' r='2.1' fill='%23FFF4DF' fill-opacity='0.39'/%3E%3Ccircle cx='55.7' cy='130.2' r='1.0' fill='%23E6EEFF' fill-opacity='0.29'/%3E%3Ccircle cx='98.2' cy='427.6' r='1.1' fill='%23E6EEFF' fill-opacity='0.42'/%3E%3Ccircle cx='130.9' cy='174.8' r='1.1' fill='%23FFF4DF' fill-opacity='0.58'/%3E%3Ccircle cx='342.7' cy='382.0' r='2.1' fill='%23FFFFFF' fill-opacity='0.91'/%3E%3Ccircle cx='341.0' cy='37.9' r='0.6' fill='%23FFF4DF' fill-opacity='0.55'/%3E%3Ccircle cx='106.2' cy='21.2' r='1.0' fill='%23E6EEFF' fill-opacity='0.77'/%3E%3Ccircle cx='382.3' cy='149.0' r='0.6' fill='%23E6EEFF' fill-opacity='0.5'/%3E%3Ccircle cx='419.7' cy='386.2' r='1.0' fill='%23E6EEFF' fill-opacity='0.36'/%3E%3Ccircle cx='150.0' cy='440.6' r='2.1' fill='%23E6EEFF' fill-opacity='0.73'/%3E%3Ccircle cx='68.6' cy='274.3' r='0.7' fill='%23FFE9C4' fill-opacity='0.61'/%3E%3Ccircle cx='121.6' cy='499.9' r='1.1' fill='%23FFF4DF' fill-opacity='0.73'/%3E%3Ccircle cx='472.3' cy='208.3' r='1.1' fill='%23FFFFFF' fill-opacity='0.62'/%3E%3Ccircle cx='104.8' cy='489.0' r='1.25' fill='%23E6EEFF' fill-opacity='0.74'/%3E%3Ccircle cx='263.8' cy='276.2' r='1.45' fill='%23FFF4DF' fill-opacity='0.42'/%3E%3Ccircle cx='430.6' cy='373.6' r='0.8' fill='%23FFF4DF' fill-opacity='0.44'/%3E%3Ccircle cx='246.2' cy='158.4' r='0.5' fill='%23FFE9C4' fill-opacity='0.51'/%3E%3Ccircle cx='398.8' cy='5.5' r='2.1' fill='%23E6EEFF' fill-opacity='0.73'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Ccircle cx='289.5' cy='358.3' r='1.25' fill='%23FFF4DF' fill-opacity='0.57'/%3E%3Ccircle cx='118.2' cy='327.6' r='1.55' fill='%23FFFFFF' fill-opacity='0.79'/%3E%3Ccircle cx='285.8' cy='90.7' r='1.45' fill='%23FFFFFF' fill-opacity='0.8'/%3E%3Ccircle cx='381.1' cy='253.5' r='1.25' fill='%23FFF4DF' fill-opacity='0.7'/%3E%3Ccircle cx='398.8' cy='532.3' r='0.6' fill='%23FFF4DF' fill-opacity='0.23'/%3E%3Ccircle cx='562.9' cy='383.8' r='1.25' fill='%23FFF4DF' fill-opacity='0.49'/%3E%3Ccircle cx='332.2' cy='409.8' r='1.25' fill='%23FFFFFF' fill-opacity='0.28'/%3E%3Ccircle cx='292.7' cy='178.0' r='1.45' fill='%23FFFFFF' fill-opacity='0.92'/%3E%3Ccircle cx='453.0' cy='201.8' r='0.8' fill='%23FFFFFF' fill-opacity='0.61'/%3E%3Ccircle cx='44.9' cy='490.4' r='1.1' fill='%23E6EEFF' fill-opacity='0.35'/%3E%3Ccircle cx='247.4' cy='613.1' r='0.5' fill='%23FFFFFF' fill-opacity='0.3'/%3E%3Ccircle cx='300.8' cy='627.4' r='1.1' fill='%23FFF4DF' fill-opacity='0.55'/%3E%3Ccircle cx='498.2' cy='172.7' r='0.6' fill='%23FFFFFF' fill-opacity='0.35'/%3E%3Ccircle cx='617.0' cy='485.1' r='0.6' fill='%23FFFFFF' fill-opacity='0.26'/%3E%3Ccircle cx='7.0' cy='297.6' r='1.25' fill='%23FFF4DF' fill-opacity='0.39'/%3E%3Ccircle cx='286.4' cy='122.0' r='0.7' fill='%23FFE9C4' fill-opacity='0.55'/%3E%3Ccircle cx='74.6' cy='269.3' r='0.8' fill='%23E6EEFF' fill-opacity='0.28'/%3E%3Ccircle cx='638.7' cy='12.6' r='0.7' fill='%23FFFFFF' fill-opacity='0.53'/%3E%3Ccircle cx='26.9' cy='93.7' r='1.25' fill='%23E6EEFF' fill-opacity='0.45'/%3E%3Ccircle cx='531.4' cy='247.1' r='0.6' fill='%23FFF4DF' fill-opacity='0.24'/%3E%3Ccircle cx='9.9' cy='236.0' r='1.55' fill='%23FFE9C4' fill-opacity='0.57'/%3E%3Ccircle cx='532.7' cy='86.9' r='1.1' fill='%23FFF4DF' fill-opacity='0.4'/%3E%3Ccircle cx='198.9' cy='146.2' r='1.55' fill='%23FFF4DF' fill-opacity='0.44'/%3E%3Ccircle cx='101.4' cy='402.5' r='1.45' fill='%23FFE9C4' fill-opacity='0.41'/%3E%3Ccircle cx='564.6' cy='386.3' r='1.1' fill='%23FFFFFF' fill-opacity='0.31'/%3E%3Ccircle cx='24.8' cy='616.1' r='0.8' fill='%23FFE9C4' fill-opacity='0.75'/%3E%3Ccircle cx='164.5' cy='527.2' r='1.55' fill='%23FFF4DF' fill-opacity='0.59'/%3E%3Ccircle cx='594.7' cy='625.4' r='0.7' fill='%23FFFFFF' fill-opacity='0.43'/%3E%3Ccircle cx='179.3' cy='587.1' r='0.8' fill='%23FFFFFF' fill-opacity='0.76'/%3E%3Ccircle cx='172.3' cy='285.3' r='0.5' fill='%23E6EEFF' fill-opacity='0.22'/%3E%3Ccircle cx='236.0' cy='366.2' r='0.7' fill='%23FFF4DF' fill-opacity='0.34'/%3E%3Ccircle cx='570.2' cy='627.5' r='1.45' fill='%23FFF4DF' fill-opacity='0.65'/%3E%3Ccircle cx='377.5' cy='591.1' r='1.25' fill='%23E6EEFF' fill-opacity='0.86'/%3E%3Ccircle cx='616.2' cy='13.6' r='0.6' fill='%23E6EEFF' fill-opacity='0.42'/%3E%3Ccircle cx='204.1' cy='639.6' r='0.6' fill='%23E6EEFF' fill-opacity='0.41'/%3E%3Ccircle cx='471.7' cy='576.1' r='0.7' fill='%23E6EEFF' fill-opacity='0.79'/%3E%3Ccircle cx='225.2' cy='438.5' r='0.6' fill='%23FFE9C4' fill-opacity='0.6'/%3E%3Ccircle cx='604.3' cy='19.4' r='1.25' fill='%23FFE9C4' fill-opacity='0.65'/%3E%3Ccircle cx='242.7' cy='8.0' r='0.6' fill='%23FFFFFF' fill-opacity='0.24'/%3E%3Ccircle cx='635.7' cy='563.1' r='1.0' fill='%23FFE9C4' fill-opacity='0.53'/%3E%3Ccircle cx='281.9' cy='536.6' r='0.6' fill='%23FFFFFF' fill-opacity='0.44'/%3E%3Ccircle cx='198.6' cy='56.1' r='0.5' fill='%23FFFFFF' fill-opacity='0.31'/%3E%3Ccircle cx='318.2' cy='393.3' r='1.25' fill='%23FFFFFF' fill-opacity='0.44'/%3E%3Ccircle cx='235.5' cy='91.7' r='1.55' fill='%23FFF4DF' fill-opacity='0.41'/%3E%3Ccircle cx='482.4' cy='219.2' r='1.25' fill='%23FFF4DF' fill-opacity='0.6'/%3E%3Ccircle cx='209.3' cy='426.2' r='0.8' fill='%23FFF4DF' fill-opacity='0.69'/%3E%3Ccircle cx='563.4' cy='246.0' r='1.55' fill='%23FFF4DF' fill-opacity='0.87'/%3E%3Ccircle cx='87.2' cy='317.7' r='0.5' fill='%23E6EEFF' fill-opacity='0.53'/%3E%3Ccircle cx='526.0' cy='72.2' r='1.25' fill='%23FFF4DF' fill-opacity='0.46'/%3E%3Ccircle cx='531.8' cy='244.8' r='1.45' fill='%23E6EEFF' fill-opacity='0.6'/%3E%3Ccircle cx='458.4' cy='538.8' r='1.55' fill='%23FFFFFF' fill-opacity='0.57'/%3E%3Ccircle cx='530.4' cy='178.0' r='1.55' fill='%23E6EEFF' fill-opacity='0.31'/%3E%3Ccircle cx='365.2' cy='197.8' r='1.55' fill='%23FFF4DF' fill-opacity='0.29'/%3E%3Ccircle cx='259.3' cy='121.5' r='0.9' fill='%23FFF4DF' fill-opacity='0.43'/%3E%3Ccircle cx='510.0' cy='629.8' r='0.6' fill='%23E6EEFF' fill-opacity='0.41'/%3E%3Ccircle cx='613.4' cy='438.1' r='0.8' fill='%23E6EEFF' fill-opacity='0.81'/%3E%3Ccircle cx='114.4' cy='6.9' r='1.25' fill='%23FFFFFF' fill-opacity='0.62'/%3E%3Ccircle cx='114.6' cy='174.3' r='1.0' fill='%23FFF4DF' fill-opacity='0.63'/%3E%3Ccircle cx='251.9' cy='506.8' r='0.8' fill='%23FFE9C4' fill-opacity='0.34'/%3E%3Ccircle cx='83.1' cy='290.3' r='0.5' fill='%23E6EEFF' fill-opacity='0.38'/%3E%3Ccircle cx='296.8' cy='416.8' r='0.8' fill='%23FFFFFF' fill-opacity='0.34'/%3E%3Ccircle cx='136.5' cy='576.0' r='0.6' fill='%23E6EEFF' fill-opacity='0.65'/%3E%3Ccircle cx='167.6' cy='459.7' r='0.5' fill='%23FFFFFF' fill-opacity='0.36'/%3E%3Ccircle cx='23.8' cy='218.9' r='1.1' fill='%23FFE9C4' fill-opacity='0.77'/%3E%3Ccircle cx='588.6' cy='139.7' r='0.6' fill='%23FFFFFF' fill-opacity='0.4'/%3E%3Ccircle cx='110.7' cy='214.4' r='0.7' fill='%23FFE9C4' fill-opacity='0.58'/%3E%3Ccircle cx='605.3' cy='315.3' r='0.6' fill='%23FFE9C4' fill-opacity='0.55'/%3E%3Ccircle cx='337.1' cy='185.7' r='1.45' fill='%23E6EEFF' fill-opacity='0.69'/%3E%3Ccircle cx='199.5' cy='244.0' r='1.55' fill='%23FFF4DF' fill-opacity='0.41'/%3E%3Ccircle cx='619.8' cy='335.5' r='1.55' fill='%23FFE9C4' fill-opacity='0.6'/%3E%3Ccircle cx='343.0' cy='322.0' r='1.55' fill='%23FFFFFF' fill-opacity='0.52'/%3E%3Ccircle cx='330.3' cy='256.4' r='1.55' fill='%23FFFFFF' fill-opacity='0.36'/%3E%3Ccircle cx='442.2' cy='42.2' r='1.45' fill='%23FFE9C4' fill-opacity='0.57'/%3E%3Ccircle cx='172.3' cy='302.8' r='0.7' fill='%23FFE9C4' fill-opacity='0.5'/%3E%3Ccircle cx='336.0' cy='69.5' r='1.1' fill='%23E6EEFF' fill-opacity='0.68'/%3E%3Ccircle cx='82.9' cy='498.7' r='0.5' fill='%23FFF4DF' fill-opacity='0.22'/%3E%3Ccircle cx='145.4' cy='439.7' r='1.0' fill='%23FFF4DF' fill-opacity='0.74'/%3E%3Ccircle cx='396.7' cy='67.1' r='1.55' fill='%23E6EEFF' fill-opacity='0.36'/%3E%3Ccircle cx='459.3' cy='448.9' r='1.1' fill='%23FFE9C4' fill-opacity='0.29'/%3E%3Ccircle cx='528.1' cy='394.1' r='1.45' fill='%23FFF4DF' fill-opacity='0.41'/%3E%3Ccircle cx='339.0' cy='544.8' r='1.55' fill='%23FFF4DF' fill-opacity='0.66'/%3E%3Ccircle cx='148.9' cy='474.1' r='1.0' fill='%23E6EEFF' fill-opacity='0.86'/%3E%3Ccircle cx='386.0' cy='570.0' r='0.8' fill='%23FFF4DF' fill-opacity='0.42'/%3E%3Ccircle cx='568.0' cy='85.7' r='0.8' fill='%23FFFFFF' fill-opacity='0.36'/%3E%3Ccircle cx='166.1' cy='62.1' r='1.1' fill='%23FFF4DF' fill-opacity='0.63'/%3E%3Ccircle cx='128.4' cy='401.9' r='0.5' fill='%23E6EEFF' fill-opacity='0.25'/%3E%3Ccircle cx='583.3' cy='619.8' r='0.6' fill='%23E6EEFF' fill-opacity='0.53'/%3E%3Ccircle cx='321.8' cy='438.8' r='0.8' fill='%23FFE9C4' fill-opacity='0.79'/%3E%3Ccircle cx='68.0' cy='24.0' r='1.45' fill='%23FFE9C4' fill-opacity='0.67'/%3E%3Ccircle cx='93.8' cy='118.1' r='0.8' fill='%23FFF4DF' fill-opacity='0.39'/%3E%3Ccircle cx='633.8' cy='593.2' r='0.6' fill='%23FFF4DF' fill-opacity='0.47'/%3E%3Ccircle cx='609.0' cy='295.7' r='0.6' fill='%23FFE9C4' fill-opacity='0.35'/%3E%3Ccircle cx='272.9' cy='226.9' r='0.8' fill='%23FFFFFF' fill-opacity='0.66'/%3E%3Ccircle cx='405.8' cy='26.2' r='0.8' fill='%23FFE9C4' fill-opacity='0.4'/%3E%3Ccircle cx='230.1' cy='236.9' r='0.8' fill='%23FFFFFF' fill-opacity='0.67'/%3E%3Ccircle cx='328.0' cy='9.9' r='0.6' fill='%23FFE9C4' fill-opacity='0.57'/%3E%3Ccircle cx='364.6' cy='122.2' r='1.55' fill='%23E6EEFF' fill-opacity='0.91'/%3E%3Ccircle cx='178.9' cy='74.4' r='0.7' fill='%23FFE9C4' fill-opacity='0.8'/%3E%3Ccircle cx='85.3' cy='211.1' r='1.45' fill='%23FFE9C4' fill-opacity='0.72'/%3E%3Ccircle cx='489.7' cy='259.7' r='0.7' fill='%23E6EEFF' fill-opacity='0.33'/%3E%3Ccircle cx='193.1' cy='64.6' r='1.0' fill='%23FFFFFF' fill-opacity='0.91'/%3E%3Ccircle cx='148.5' cy='604.6' r='0.9' fill='%23FFE9C4' fill-opacity='0.5'/%3E%3Ccircle cx='364.5' cy='341.2' r='1.1' fill='%23FFE9C4' fill-opacity='0.61'/%3E%3Ccircle cx='411.0' cy='448.8' r='1.1' fill='%23FFFFFF' fill-opacity='0.91'/%3E%3Ccircle cx='73.5' cy='69.2' r='0.8' fill='%23FFE9C4' fill-opacity='0.44'/%3E%3Ccircle cx='323.0' cy='487.2' r='1.1' fill='%23E6EEFF' fill-opacity='0.29'/%3E%3Ccircle cx='160.6' cy='579.6' r='1.45' fill='%23FFE9C4' fill-opacity='0.63'/%3E%3Ccircle cx='619.0' cy='363.5' r='0.6' fill='%23FFFFFF' fill-opacity='0.5'/%3E%3Ccircle cx='351.6' cy='427.8' r='0.5' fill='%23FFF4DF' fill-opacity='0.38'/%3E%3Ccircle cx='247.0' cy='620.8' r='1.25' fill='%23FFFFFF' fill-opacity='0.63'/%3E%3Ccircle cx='274.9' cy='316.5' r='0.9' fill='%23E6EEFF' fill-opacity='0.62'/%3E%3Ccircle cx='234.0' cy='182.9' r='0.9' fill='%23E6EEFF' fill-opacity='0.64'/%3E%3Ccircle cx='424.7' cy='478.6' r='0.5' fill='%23FFF4DF' fill-opacity='0.21'/%3E%3Ccircle cx='374.9' cy='405.1' r='1.1' fill='%23FFE9C4' fill-opacity='0.76'/%3E%3Ccircle cx='33.8' cy='201.7' r='1.1' fill='%23E6EEFF' fill-opacity='0.31'/%3E%3Ccircle cx='47.0' cy='579.6' r='1.1' fill='%23E6EEFF' fill-opacity='0.74'/%3E%3Ccircle cx='622.8' cy='156.0' r='1.45' fill='%23FFE9C4' fill-opacity='0.34'/%3E%3Ccircle cx='92.4' cy='614.4' r='0.8' fill='%23FFFFFF' fill-opacity='0.67'/%3E%3Ccircle cx='32.3' cy='267.0' r='0.6' fill='%23FFFFFF' fill-opacity='0.3'/%3E%3Ccircle cx='228.3' cy='99.0' r='1.0' fill='%23FFE9C4' fill-opacity='0.56'/%3E%3C/svg%3E");
+  background-size: 520px 520px, 640px 640px;
+  background-position: 70px 40px, 0 0;
+  background-repeat: repeat, repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .92) 55%, rgba(0, 0, 0, .42) 86%, rgba(0, 0, 0, .18) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .92) 55%, rgba(0, 0, 0, .42) 86%, rgba(0, 0, 0, .18) 100%);
+}
+
+.night .masthead {
+  position: relative;
+  border-bottom-color: rgba(243, 238, 229, .14);
+  color: var(--film-ink);
+}
+.night .masthead-right { color: var(--film-ink); }
+.night .masthead-count {
+  color: rgba(243, 238, 229, .6);
+  border-left-color: rgba(243, 238, 229, .18);
+}
+
+/* Handful of brighter, twinkling stars scattered across the hero sky. */
+.night .star {
+  position: absolute;
+  z-index: 0;
+  width: var(--s, 2px);
+  height: var(--s, 2px);
+  border-radius: 50%;
+  background: #FFF7E6;
+  box-shadow: 0 0 8px 1px rgba(255, 240, 200, .8);
+  opacity: .85;
+  pointer-events: none;
+  animation: star-twinkle var(--d, 5s) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes star-twinkle {
+  0%, 100% { opacity: .22; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.hero { position: relative; }
+
+/* Light cone from the projector lens to the photo. JS rewrites clip-path with exact
+   pixel coordinates on load / resize; the polygon here is the no-JS fallback. */
+.hero-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    94deg,
+    rgba(255, 232, 178, .48) 0%,
+    rgba(255, 224, 160, .22) 30%,
+    rgba(255, 224, 160, .085) 62%,
+    rgba(255, 224, 160, .01) 100%
+  );
+  clip-path: polygon(16% 68%, 48% 12%, 100% 4%, 100% 92%, 48% 92%, 16% 72%);
+  filter: blur(6px);
+  mix-blend-mode: screen;
+  opacity: .9;
+  animation: beam-breathe 6s ease-in-out infinite;
+}
+@keyframes beam-breathe {
+  0%, 100% { opacity: .82; }
+  50% { opacity: 1; }
+}
+
+.hero-copy,
+.hero-figure,
+.hero-index { position: relative; z-index: 2; }
+
+.hero-title { color: #F6F0E4; text-shadow: 0 0 70px rgba(255, 232, 180, .12); }
+.hero-sub { color: rgba(243, 238, 229, .74); }
+.hero-meta { color: rgba(243, 238, 229, .56); }
+.hero-cta { box-shadow: 0 14px 34px -14px rgba(178, 58, 46, .85); }
+.hero-cta:hover { background: #C9483B; }
+.hero-cta:focus-visible { outline-color: var(--gold); outline-offset: 4px; }
+.hero-index { border-top-color: rgba(243, 238, 229, .18); }
+.hero-index-item { color: rgba(243, 238, 229, .82); }
+.hero-index-item:hover { color: #FFF; border-bottom-color: var(--gold); }
+.hero-index-no { color: var(--gold); }
+
+/* The cover photo becomes the lit "screen": tilted, glowing, with a light wash. */
+.hero-figure {
+  transform: rotate(-2.2deg);
+  border-color: rgba(255, 255, 255, .08);
+  box-shadow: 0 36px 90px -36px rgba(0, 0, 0, .92), 0 0 100px rgba(255, 226, 160, .16);
+}
+.hero-figure::after {
+  content: "";
+  position: absolute;
+  inset: 10px 10px 12px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(108deg, rgba(255, 238, 196, .18), rgba(255, 238, 196, 0) 46%);
+  mix-blend-mode: screen;
+}
+
+/* Projector illustration, bottom-left of the title column. */
+.projector {
+  position: relative;
+  z-index: 3;
+  width: clamp(150px, 14.5vw, 208px);
+  margin: clamp(24px, 3.4vw, 42px) 0 0 -4px;
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .6));
+}
+.projector-svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Invisible marker sitting exactly on the lens glass; app.js measures it to aim the beam. */
+.projector-lens {
+  position: absolute;
+  left: 95.8%;
+  top: 61.8%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.projector::after {
+  content: "";
+  position: absolute;
+  left: 95.8%;
+  top: 61.8%;
+  width: 96px;
+  height: 96px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 238, 196, .85), rgba(255, 226, 160, .30) 36%, rgba(255, 226, 160, 0) 72%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: lens-glow 4.6s ease-in-out infinite;
+}
+@keyframes lens-glow {
+  0%, 100% { opacity: .72; }
+  50% { opacity: 1; }
+}
+
+/* Film strip continues the same night sky instead of switching to a flat band. */
+.night .film {
+  background: transparent;
+  margin-top: 0;
+  border-top: 1px solid rgba(243, 238, 229, .12);
+}
+.night .film-item { box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .85); }
+
+@media (max-width: 1023px) {
+  .hero-figure { transform: rotate(-1.6deg); }
+  .projector { width: clamp(136px, 32vw, 172px); margin: 26px 0 0 -2px; }
+  .hero-beam { filter: blur(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night .star,
+  .hero-beam,
+  .projector::after { animation: none; }
 }
