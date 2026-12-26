@@ -68,7 +68,7 @@ function assertBeamAimedAtLensAndFigure(g) {
   assert.ok(g.beamZ < g.figureZ, `beam (z ${g.beamZ}) must sit behind the photo (z ${g.figureZ})`);
 }
 
-test('night sky wraps masthead, hero and film strip; the photo wall stays on paper', async () => {
+test('night sky wraps masthead, hero and film strip; the photo wall sits in its own <main> below', async () => {
   const { context, page, diag } = await openPage(browser, server.url);
   await sleep(700);
   const info = await page.evaluate(() => {
@@ -121,6 +121,65 @@ test('mobile: projector, beam and tilted photo still line up in the stacked layo
   assert.ok(g.angle < -0.5 && g.angle > -3, `mobile tilt out of range: ${g.angle.toFixed(2)}deg`);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 1, `cinema cover overflows horizontally by ${overflow}px`);
+  assert.deepEqual(diag.pageErrors, []);
+  await context.close();
+});
+
+test('the whole lower page is dark too: night body, starry wall/ending, light text and WCAG contrast', async () => {
+  const { context, page, diag } = await openPage(browser, server.url);
+  await sleep(600);
+  const t = await page.evaluate(() => {
+    const cs = (sel, pseudo) => getComputedStyle(document.querySelector(sel), pseudo || null);
+    const mainBefore = getComputedStyle(document.querySelector('main'), '::before');
+    const cta = cs('.hero-cta');
+    return {
+      bodyBg: cs('body').backgroundColor,
+      wallTitle: cs('.wall-title').color,
+      cardChapter: cs('.card-chapter').color,
+      tabActive: cs('.tab.is-active').color,
+      endingTitle: cs('.ending-title').color,
+      endingNotice: cs('.ending-notice').color,
+      footerText: cs('.site-footer').color,
+      backTop: cs('.back-top').color,
+      mainStars: mainBefore.backgroundImage,
+      mainStarsZ: Number(mainBefore.zIndex),
+      ctaBg: cta.backgroundColor,
+      ctaFg: cta.color,
+    };
+  });
+  assert.equal(t.bodyBg, 'rgb(7, 11, 22)');
+  assert.equal(t.wallTitle, 'rgb(243, 238, 229)');
+  assert.equal(t.endingTitle, 'rgb(243, 238, 229)');
+  assert.equal(t.tabActive, 'rgb(243, 238, 229)');
+  assert.equal(t.cardChapter, 'rgb(200, 161, 90)');
+  assert.match(t.mainStars, /data:image\/svg\+xml/, 'star field should continue behind the photo wall and ending');
+  assert.ok(t.mainStarsZ < 0, 'main star layer must sit behind the wall content');
+  assert.ok(typeof t.cardChapter === 'string' && Number.isFinite(t.mainStarsZ));
+
+  const lum = (str) => {
+    const [r, g, b] = str.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => {
+    const la = lum(a);
+    const lb = lum(b);
+    const hi = Math.max(la, lb);
+    const lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  for (const [name, col] of [
+    ['footer text', t.footerText],
+    ['back-to-top link', t.backTop],
+    ['card chapter tag', t.cardChapter],
+    ['ending notice', t.endingNotice],
+    ['active tab', t.tabActive],
+  ]) {
+    assert.ok(ratio(col, t.bodyBg) >= 4.5, `${name} contrast ${ratio(col, t.bodyBg).toFixed(2)} < 4.5`);
+  }
+  assert.ok(ratio(t.ctaFg, t.ctaBg) >= 4.5, `CTA text contrast ${ratio(t.ctaFg, t.ctaBg).toFixed(2)} < 4.5`);
   assert.deepEqual(diag.pageErrors, []);
   await context.close();
 });
