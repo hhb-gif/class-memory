@@ -65,8 +65,7 @@ export async function buildProject(rootDir = defaultRoot) {
       chapter: p.chapter,
       chapterNo: chapter.no,
       chapterName: chapter.name,
-      caption: p.caption,
-      alt: p.alt,
+      alt: `回忆册照片 NO.${no} · ${chapter.name}`,
       w: m.origW,
       h: m.origH,
       small: m.origW < 500,
@@ -114,7 +113,6 @@ export async function buildProject(rootDir = defaultRoot) {
     HERO_PICTURE:
       `<img class="hero-img" src="${heroSrc}" srcset="${heroSrcset}" sizes="${heroSizes}" ` +
       `width="${hero.w}" height="${hero.h}" alt="${escapeHtml(hero.alt)}" fetchpriority="high" decoding="async">`,
-    HERO_CAPTION: escapeHtml(site.hero_caption),
     CHAPTER_INDEX: chapterCounts
       .map(
         (c) =>
@@ -139,7 +137,7 @@ export async function buildProject(rootDir = defaultRoot) {
           (p) =>
             `<li><a href="${p.original}"><img src="${p.thumb.src}" width="${p.thumb.w}" height="${p.thumb.h}" ` +
             `alt="${escapeHtml(p.alt)}" loading="lazy"></a>` +
-            `<p>NO.${p.no} · ${escapeHtml(p.chapterName)} · ${escapeHtml(p.caption)}</p></li>`
+            `<p>NO.${p.no} · ${escapeHtml(p.chapterName)}</p></li>`
         )
         .join('') +
       '</ul>',

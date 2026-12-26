@@ -67,7 +67,7 @@
     btn.type = 'button';
     btn.className = 'card-btn';
     btn.setAttribute('aria-haspopup', 'dialog');
-    btn.setAttribute('aria-label', '查看大图：' + photo.caption);
+    btn.setAttribute('aria-label', '查看大图：NO.' + photo.no);
 
     var media = document.createElement('span');
     media.className = 'card-media';
@@ -93,12 +93,8 @@
     var ch = document.createElement('span');
     ch.className = 'card-chapter';
     ch.textContent = photo.chapterName;
-    var txt = document.createElement('span');
-    txt.className = 'card-text';
-    txt.textContent = photo.caption;
     cap.appendChild(no);
     cap.appendChild(ch);
-    cap.appendChild(txt);
 
     btn.appendChild(media);
     btn.appendChild(cap);
@@ -194,9 +190,92 @@
     });
   }
 
-  /* placeholder hook so Task 5 stays self-contained; Task 6/7 fill these in */
-  function renderFilmstrip() {}
-  function initFilmstrip() {}
+  /* ------------------------------------------------------------------ *
+   * "Now showing" film strip: two auto-scrolling rows
+   * ------------------------------------------------------------------ */
+
+  function buildFilmItem(photo, isClone) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'film-item';
+    btn.dataset.id = photo.id;
+    btn.setAttribute('aria-label', '查看大图：NO.' + photo.no);
+    if (isClone) btn.tabIndex = -1;
+
+    var img = document.createElement('img');
+    img.src = photo.thumb.src;
+    img.srcset = srcset([photo.thumb, photo.mid]);
+    img.sizes = '320px';
+    img.width = photo.w;
+    img.height = photo.h;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    btn.appendChild(img);
+    return btn;
+  }
+
+  function buildFilmGroup(isClone, offset) {
+    var group = document.createElement('div');
+    group.className = 'film-group';
+    if (isClone) group.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < photos.length; i++) {
+      group.appendChild(buildFilmItem(photos[(i + offset) % photos.length], isClone));
+    }
+    return group;
+  }
+
+  function renderFilmstrip() {
+    $$('.film-row').forEach(function (row, rowIndex) {
+      var track = $('.film-track', row);
+      if (!track) return;
+      // Row B starts halfway through the sequence so the two rows never line up vertically.
+      var offset = rowIndex % 2 === 1 ? Math.floor(photos.length / 2) : 0;
+      track.textContent = '';
+      track.appendChild(buildFilmGroup(false, offset));
+      track.appendChild(buildFilmGroup(true, offset));
+    });
+  }
+
+  function isFilmPaused() {
+    var film = $('#film');
+    return film ? film.classList.contains('is-paused') : false;
+  }
+
+  function setFilmPaused(paused) {
+    var film = $('#film');
+    var toggle = $('#film-toggle');
+    if (!film || !toggle) return;
+    film.classList.toggle('is-paused', paused);
+    toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    toggle.textContent = paused ? '播放' : '暂停';
+  }
+
+  function measureFilm() {
+    $$('.film-row .film-track').forEach(function (track) {
+      var group = $('.film-group', track);
+      if (!group) return;
+      var width = group.getBoundingClientRect().width;
+      var duration = Math.max(60, width / 38);
+      track.style.setProperty('--film-duration', duration.toFixed(1) + 's');
+    });
+  }
+
+  function initFilmstrip() {
+    var toggle = $('#film-toggle');
+    if (!toggle) return;
+    measureFilm();
+    if (reducedMotion) setFilmPaused(true);
+    toggle.addEventListener('click', function () { setFilmPaused(!isFilmPaused()); });
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(measureFilm, 150);
+    });
+    window.addEventListener('load', measureFilm);
+  }
+
+  /* placeholder hooks filled in by the lightbox / motion tasks */
   function bindLightbox() {}
   function initMotion() {}
 

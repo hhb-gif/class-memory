@@ -28,7 +28,6 @@ test('site.json carries the agreed identity and copy', () => {
   for (const line of site.title_lines) assert.ok(cjkLength(line) >= 2 && cjkLength(line) <= 8, line);
   const hero = visible.find((p) => p.id === site.hero_photo);
   assert.ok(hero, 'hero_photo must point to a visible photo');
-  assert.ok(site.hero_caption.length >= 6);
 });
 
 test('chapters.json has the six chapters in order', () => {
@@ -53,7 +52,7 @@ test('photos.json references every raw file and only known chapters', () => {
   }
 });
 
-test('visible photos are unique, captioned, and cover every chapter', () => {
+test('visible photos are unique and cover every chapter', () => {
   const hashes = new Set();
   const perChapter = Object.fromEntries(SLUGS.map((s) => [s, 0]));
   assert.ok(visible.length >= 35 && visible.length <= 60, `visible ${visible.length}`);
@@ -61,12 +60,6 @@ test('visible photos are unique, captioned, and cover every chapter', () => {
   for (const p of visible) {
     const meta = rawByFile.get(p.raw);
     assert.ok(meta, `${p.id} raw not downloaded`);
-    assert.ok(cjkLength(p.caption) >= 6 && cjkLength(p.caption) <= 24, `${p.id} caption length ${cjkLength(p.caption)}`);
-    assert.ok(cjkLength(p.alt) >= 12 && cjkLength(p.alt) <= 60, `${p.id} alt length ${cjkLength(p.alt)}`);
-    for (const text of [p.caption, p.alt]) {
-      assert.doesNotMatch(text, /\d{4}\s*年|\d{1,2}\s*月\s*\d{1,2}\s*日/, `${p.id} must not invent dates`);
-      assert.doesNotMatch(text, /\d{1,2}:\d{2}/, `${p.id} must not invent times`);
-    }
     assert.ok(!hashes.has(meta.sha256), `${p.id} duplicates another visible photo`);
     hashes.add(meta.sha256);
     perChapter[p.chapter] += 1;
@@ -74,14 +67,18 @@ test('visible photos are unique, captioned, and cover every chapter', () => {
   for (const slug of SLUGS) assert.ok(perChapter[slug] >= 1, `chapter ${slug} has no visible photo`);
 });
 
-test('hidden entries keep valid chapters and raw references', () => {
+test('no authored text descriptions remain on photos (user decision 2026-12-26)', () => {
+  for (const p of photos) {
+    assert.deepEqual(Object.keys(p).sort(), ['chapter', 'hidden', 'id', 'raw'], `${p.id} has extra fields`);
+  }
+  assert.ok(!('hero_caption' in site), 'site.json must not carry a hero caption');
+});
+
+test('duplicate copies stay hidden while the hero original stays visible', () => {
   for (const p of photos.filter((x) => x.hidden)) {
     assert.ok(SLUGS.includes(p.chapter));
     assert.ok(rawByFile.has(p.raw));
-    assert.equal(typeof p.caption, 'string');
-    assert.equal(typeof p.alt, 'string');
   }
-  // the exact duplicate pair (doc-11/doc-43) must not both be visible
   const visibleRaw = new Set(visible.map((p) => p.raw));
   assert.ok(!(visibleRaw.has('raw/doc-11.png') && visibleRaw.has('raw/doc-43.png')));
   assert.ok(visibleRaw.has('raw/doc-11.png'), 'doc-11 is the hero and must stay visible');

@@ -33,8 +33,10 @@ test('loads clean and renders every card', async () => {
   const { context, page, diag } = await openPage(browser, server.url);
   assert.equal(await page.locator('#wall-grid .card').count(), N);
   assert.equal((await visibleIds(page)).length, N);
-  const captions = await page.$$eval('#wall-grid .card .card-text', (els) => els.map((e) => e.textContent.trim()));
-  assert.ok(captions.every((t) => t.length >= 6));
+  assert.equal(await page.locator('#wall-grid .card .card-text').count(), 0, 'no authored captions on cards');
+  const labels = await page.$$eval('#wall-grid .card', (els) => els.map((e) => e.querySelector('.card-no').textContent.trim()));
+  assert.equal(labels[0], 'NO.01');
+  assert.equal(labels[labels.length - 1], `NO.${String(N).padStart(2, '0')}`);
   assert.deepEqual(diag.consoleErrors, []);
   assert.deepEqual(diag.pageErrors, []);
   assert.deepEqual(diag.failed, []);

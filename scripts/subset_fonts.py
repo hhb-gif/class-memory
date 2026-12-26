@@ -51,13 +51,10 @@ def read_text(path: Path) -> str:
 def main() -> int:
     site = json.loads((ROOT / "content" / "site.json").read_text(encoding="utf-8"))
     chapters = json.loads((ROOT / "content" / "chapters.json").read_text(encoding="utf-8"))
-    photos = [p for p in json.loads((ROOT / "content" / "photos.json").read_text(encoding="utf-8")) if not p.get("hidden")]
 
     template = read_text(ROOT / "src" / "index.html") + "\n" + read_text(ROOT / "src" / "js" / "app.js")
     ui_text = template + "\n" + "\n".join(strings_of(site) + strings_of(chapters))
-    hand_text = "\n".join(
-        [p["caption"] for p in photos] + [site["hero_caption"], site["ending_title"], site["ending_text"]]
-    )
+    hand_text = "\n".join([site["subtitle"], site["ending_title"], site["ending_text"]])
     display_text = "\n".join(
         site["title_lines"] + [site["ending_title"], FIXED_DISPLAY] + [c["name"] for c in chapters]
     )

@@ -57,6 +57,8 @@ test('hero is preloaded and rendered eagerly', () => {
 test('wall tabs list all chapters with counts', () => {
   const tabsBlock = html.match(/<div id="wall-tabs"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(tabsBlock, 'wall-tabs block missing');
+  assert.ok(!html.includes('hero-caption'), 'hero caption element must be gone');
+  assert.ok(!html.includes('lb-caption'), 'lightbox caption element must be gone');
   const tabs = [...tabsBlock[1].matchAll(/data-chapter="([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(tabs, ['all', ...chapters.map((c) => c.slug)]);
   assert.ok(tabsBlock[1].includes(`全部<span class="tab-count">${N}</span>`));
@@ -82,9 +84,11 @@ test('photos.js exposes the full data shape', () => {
   assert.equal(data.photos.length, N);
   data.photos.forEach((p, i) => {
     assert.equal(p.no, String(i + 1).padStart(2, '0'));
-    for (const key of ['id', 'no', 'chapter', 'chapterNo', 'chapterName', 'caption', 'alt', 'w', 'h', 'small', 'thumb', 'mid', 'large', 'lqip', 'original', 'ext', 'downloadName']) {
+    for (const key of ['id', 'no', 'chapter', 'chapterNo', 'chapterName', 'alt', 'w', 'h', 'small', 'thumb', 'mid', 'large', 'lqip', 'original', 'ext', 'downloadName']) {
       assert.ok(key in p, `${p.id} missing ${key}`);
     }
+    assert.ok(!('caption' in p), `${p.id} must not carry an authored caption`);
+    assert.match(p.alt, /^回忆册照片 NO\.\d{2} · /);
     assert.ok(p.thumb && p.thumb.src.endsWith(`-480.webp`));
     assert.ok(p.mid === null || p.mid.src.endsWith('-960.webp'));
     assert.ok(p.large === null || p.large.src.endsWith('-1600.webp'));
