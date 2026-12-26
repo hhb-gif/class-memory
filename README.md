@@ -165,11 +165,12 @@ Copy-Item -Recurse dist $tmp
 git -C $tmp init -b gh-pages
 git -C $tmp add -A
 git -C $tmp -c user.name="hhb-gif" -c user.email="15293421255@163.com" commit -m "deploy: update site"
-git -C $tmp push "https://github.com/hhb-gif/class-memory.git" gh-pages:gh-pages --force
+git -C $tmp push "git@github.com:hhb-gif/class-memory.git" gh-pages:gh-pages --force
 Remove-Item -Recurse -Force $tmp
 ```
 
-- 注意：`gh-pages` 分支里的 `originals/`（62MB）与全部照片对任何能访问 GitHub 的人可见；`github.io` 在中国大陆部分地区/运营商可能打不开或很慢，正式发给全班前建议先用多地测速（itdog）确认，必要时切到自有域名 / 国内托管。
+- 本机 `github.com:443` 的 HTTPS 连接会被重置，仓库 `origin` 因此用 SSH 地址，并在 `~/.ssh/config` 里把 `github.com` 指到 `ssh.github.com:443`（专用密钥 `~/.ssh/github_class_memory_ed25519`，已加到 GitHub 账号）。
+- 注意：`gh-pages` 分支里的 `originals/`（62MB）与全部照片对任何能访问 GitHub 的人可见（免费账号的 Pages 必须公开仓库）；`github.io` 在中国大陆部分地区/运营商可能打不开或很慢、大文件下载会更慢，正式发给全班前建议先用多地测速（itdog）确认，必要时切到自有域名 / 国内托管（Cloudflare 或腾讯云 CloudBase）。
 
 ## 隐私与素材
 
