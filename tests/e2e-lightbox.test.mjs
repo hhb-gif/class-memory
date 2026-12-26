@@ -82,7 +82,10 @@ test('Escape closes, restores focus to the trigger and unlocks scrolling', async
   await page.keyboard.press('Enter');
   await page.waitForSelector('#lightbox[open]');
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.querySelector('#lightbox').open);
+  // The native dialog fires its `close` event one task after `open` flips; our cleanup runs there.
+  await page.waitForFunction(
+    () => !document.querySelector('#lightbox').open && !document.documentElement.classList.contains('lb-open')
+  );
   assert.ok(!(await page.$eval('html', (el) => el.classList.contains('lb-open'))));
   const active = await page.evaluate(() => {
     const el = document.activeElement;
