@@ -112,7 +112,8 @@ export async function buildProject(rootDir = defaultRoot) {
     HERO_META: escapeHtml(`${site.year} · ${site.class_name} · ${count} 张照片 · ${chapters.length} 个章节`),
     HERO_PICTURE:
       `<img class="hero-img" src="${heroSrc}" srcset="${heroSrcset}" sizes="${heroSizes}" ` +
-      `width="${hero.w}" height="${hero.h}" alt="${escapeHtml(hero.alt)}" fetchpriority="high" decoding="async">`,
+      `style="aspect-ratio:${hero.w} / ${hero.h}" width="${hero.w}" height="${hero.h}" ` +
+      `alt="${escapeHtml(hero.alt)}" fetchpriority="high" decoding="async">`,
     CHAPTER_INDEX: chapterCounts
       .map(
         (c) =>

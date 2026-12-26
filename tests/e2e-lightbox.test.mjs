@@ -137,6 +137,108 @@ test('tallest and widest photos fit inside a 390x844 viewport', async () => {
   await context.close();
 });
 
+test('on a phone the prev/next arrows sit below the photo and never overlap it', async () => {
+  const tallest = data.photos.reduce((a, b) => (b.h / b.w > a.h / a.w ? b : a), data.photos[0]);
+  const widest = data.photos.reduce((a, b) => (b.w / b.h > a.w / a.h ? b : a), data.photos[0]);
+  const { context, page } = await openPage(browser, server.url, { width: 390, height: 844 });
+  for (const photo of [tallest, widest, byId('p02')]) {
+    await page.evaluate((id) => { document.querySelector(`.card[data-id="${id}"] .card-btn`).click(); }, photo.id);
+    await page.waitForSelector('#lightbox[open]');
+    await page.waitForFunction(() => {
+      const img = document.querySelector('#lb-img');
+      return img.complete && img.naturalWidth > 0;
+    });
+    await sleep(150);
+    const b = await page.evaluate(() => {
+      const rect = (sel) => {
+        const r = document.querySelector(sel).getBoundingClientRect();
+        return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      };
+      return { img: rect('#lb-img'), prev: rect('#lb-prev'), next: rect('#lb-next'), actions: rect('.lb-actions') };
+    });
+    const hit = (a, c) => a.l < c.r - 0.5 && c.l < a.r - 0.5 && a.t < c.b - 0.5 && c.t < a.b - 0.5;
+    assert.ok(!hit(b.img, b.prev), `${photo.id}: prev arrow overlaps the photo`);
+    assert.ok(!hit(b.img, b.next), `${photo.id}: next arrow overlaps the photo`);
+    assert.ok(b.prev.t >= b.img.b - 0.5, `${photo.id}: prev arrow should be below the photo`);
+    assert.ok(b.prev.t >= b.actions.t - 0.5 && b.prev.b <= b.actions.b + 0.5, 'arrow should live in the bottom action bar');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#lightbox').open);
+  }
+  await context.close();
+});
+
+test('on desktop the side arrows sit clear of the photo', async () => {
+  const { context, page } = await openPage(browser, server.url, { width: 1440, height: 900 });
+  for (const id of ['p06', 'p02', 'p44']) {
+    await page.evaluate((pid) => { document.querySelector(`.card[data-id="${pid}"] .card-btn`).click(); }, id);
+    await page.waitForSelector('#lightbox[open]');
+    await page.waitForFunction(() => {
+      const img = document.querySelector('#lb-img');
+      return img.complete && img.naturalWidth > 0;
+    });
+    const b = await page.evaluate(() => {
+      const rect = (sel) => {
+        const r = document.querySelector(sel).getBoundingClientRect();
+        return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      };
+      return { img: rect('#lb-img'), prev: rect('#lb-prev'), next: rect('#lb-next') };
+    });
+    const hit = (a, c) => a.l < c.r - 0.5 && c.l < a.r - 0.5 && a.t < c.b - 0.5 && c.t < a.b - 0.5;
+    assert.ok(!hit(b.img, b.prev), `${id}: prev arrow overlaps the photo`);
+    assert.ok(!hit(b.img, b.next), `${id}: next arrow overlaps the photo`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#lightbox').open);
+  }
+  await context.close();
+});
+
+test('dialog fallback path (no showModal/close) still opens on top, closes and unlocks scrolling', async () => {
+  const { context, page } = await openPage(browser, server.url);
+  await page.evaluate(() => {
+    HTMLDialogElement.prototype.showModal = undefined;
+    HTMLDialogElement.prototype.close = undefined;
+  });
+  await page.click('.card[data-id="p02"] .card-btn');
+  await sleep(200);
+  let st = await page.evaluate(() => {
+    const d = document.querySelector('#lightbox');
+    const top = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+    return {
+      hasOpen: d.hasAttribute('open'),
+      z: Number(getComputedStyle(d).zIndex) || 0,
+      cls: document.documentElement.classList.contains('lb-open'),
+      onTop: !!(top && top.closest('#lightbox')),
+      active: document.activeElement.id,
+    };
+  });
+  assert.ok(st.hasOpen && st.cls, 'fallback should mark the dialog open and lock scroll');
+  assert.ok(st.z >= 200, `fallback lightbox needs a high z-index, got ${st.z}`);
+  assert.ok(st.onTop, 'fallback lightbox must paint above the page');
+  assert.equal(st.active, 'lb-close');
+
+  await page.keyboard.press('Escape');
+  await sleep(200);
+  st = await page.evaluate(() => ({
+    hasOpen: document.querySelector('#lightbox').hasAttribute('open'),
+    cls: document.documentElement.classList.contains('lb-open'),
+    activeClass: String(document.activeElement.className),
+  }));
+  assert.ok(!st.hasOpen && !st.cls, 'Escape should close the fallback and unlock scroll');
+  assert.match(st.activeClass, /card-btn/, 'focus should return to the triggering card');
+
+  await page.click('.card[data-id="p02"] .card-btn');
+  await sleep(150);
+  await page.mouse.click(6, 6);
+  await sleep(200);
+  assert.equal(await page.evaluate(() => document.querySelector('#lightbox').hasAttribute('open')), false);
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(400, 400);
+  await page.mouse.wheel(0, 700);
+  await sleep(450);
+  assert.notEqual(await page.evaluate(() => window.scrollY), before, 'page should scroll again after closing');
+  await context.close();
+});
+
 test('clicking a film strip photo opens the same photo in the lightbox', async () => {
   const { context, page } = await openPage(browser, server.url);
   await page.click('#film-toggle'); // pause so the strip is stable to click

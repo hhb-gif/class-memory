@@ -131,6 +131,29 @@ test('Ken Burns applies only when motion is allowed; reduced motion still advanc
   await opened.context.close();
 });
 
+test('Ken Burns restarts on every photo while autoplaying', async () => {
+  const { context, page } = await openPage(browser, server.url);
+  await setup(page, 'p01');
+  await page.evaluate(() => {
+    window.__kbStarts = 0;
+    document.querySelector('#lb-img').addEventListener('animationstart', (event) => {
+      if (event.animationName === 'lb-kenburns') window.__kbStarts += 1;
+    });
+  });
+  await page.click('#lb-play');
+  await sleep(640); // two auto-advances at a 250ms tick -> NO.03
+  assert.equal(await lbNo(page), noOf('p03'));
+  const starts = await page.evaluate(() => window.__kbStarts);
+  assert.ok(starts >= 3, `expected a Ken Burns restart per photo, got ${starts} animationstart events`);
+  const anim = await page.$eval('#lb-img', (img) => {
+    const list = img.getAnimations();
+    return list.length ? { state: list[0].playState, time: list[0].currentTime } : null;
+  });
+  assert.ok(anim && anim.state === 'running', 'Ken Burns should be running on the current photo');
+  assert.ok(Number(anim.time) < 250, `Ken Burns should have restarted for the new photo, currentTime=${anim?.time}`);
+  await context.close();
+});
+
 test('progress ticks match the photo count and follow the current photo', async () => {
   const { context, page } = await openPage(browser, server.url);
   await setup(page, 'p01');

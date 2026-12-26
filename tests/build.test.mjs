@@ -48,9 +48,18 @@ test('build output: no leftover tokens and all agreed copy is present', () => {
   assert.ok(!html.includes('url(http'), 'external css url found');
 });
 
-test('hero is preloaded and rendered eagerly', () => {
+test('hero is preloaded, rendered eagerly and keeps its own aspect ratio', () => {
   assert.match(html, /<link rel="preload" as="image"[^>]+href="assets\/photos\/p01-\d+\.webp"/);
-  assert.match(html, /<img[^>]+class="hero-img"[^>]+fetchpriority="high"/);
+  const heroTag = html.match(/<img[^>]+class="hero-img"[^>]*>/);
+  assert.ok(heroTag, 'hero img tag missing');
+  assert.ok(heroTag[0].includes('fetchpriority="high"'));
+  const heroPhoto = data.photos.find((p) => p.id === site.hero_photo);
+  assert.ok(
+    heroTag[0].includes(`style="aspect-ratio:${heroPhoto.w} / ${heroPhoto.h}"`),
+    'hero img must carry its own aspect-ratio inline so any hero (portrait or landscape) renders undistorted'
+  );
+  const css = fs.readFileSync(path.join(root, 'dist/css/main.css'), 'utf8');
+  assert.ok(!css.includes('aspect-ratio: 1280'), 'main.css must not hardcode the cover photo ratio');
   assert.ok(result.heroId === site.hero_photo);
 });
 

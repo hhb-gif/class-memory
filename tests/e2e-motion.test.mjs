@@ -101,6 +101,60 @@ test('filtering with Flip ends consistent with all remaining cards fully visible
   await context.close();
 });
 
+test('smooth anchor targets get focus and hash so the next Tab does not jump back to the top', async () => {
+  const { context, page } = await openPage(browser, server.url);
+  await sleep(1300);
+  await page.evaluate(() => document.querySelector('.skip-link').focus());
+  await page.keyboard.press('Enter');
+  await sleep(1400);
+  let info = await page.evaluate(() => ({
+    hash: location.hash,
+    scrollY: Math.round(window.scrollY),
+    inWall: !!document.activeElement.closest('#wall'),
+    active: document.activeElement.tagName + '#' + document.activeElement.id,
+  }));
+  assert.equal(info.hash, '#wall');
+  assert.ok(info.inWall, `focus should land inside #wall, got ${info.active}`);
+  const yAtWall = info.scrollY;
+
+  await page.keyboard.press('Tab');
+  await sleep(450);
+  info = await page.evaluate(() => ({
+    scrollY: Math.round(window.scrollY),
+    activeClass: String(document.activeElement.className),
+  }));
+  assert.match(info.activeClass, /\btab\b/, 'next Tab should reach the first chapter tab');
+  assert.ok(Math.abs(info.scrollY - yAtWall) <= 4, `Tab after skip link jumped scroll ${yAtWall} -> ${info.scrollY}`);
+  await context.close();
+});
+
+test('hero CTA and chapter links hand focus to their targets without a scroll jump on the next Tab', async () => {
+  const { context, page } = await openPage(browser, server.url);
+  await sleep(1300);
+
+  await page.click('.hero-cta');
+  await sleep(1400);
+  let info = await page.evaluate(() => ({ hash: location.hash, activeId: document.activeElement.id, scrollY: Math.round(window.scrollY) }));
+  assert.equal(info.hash, '#film');
+  assert.equal(info.activeId, 'film');
+  const yAtFilm = info.scrollY;
+  await page.keyboard.press('Tab');
+  await sleep(350);
+  info = await page.evaluate(() => ({ activeId: document.activeElement.id, scrollY: Math.round(window.scrollY) }));
+  assert.equal(info.activeId, 'film-toggle');
+  assert.ok(Math.abs(info.scrollY - yAtFilm) <= 4, `Tab after CTA jumped scroll ${yAtFilm} -> ${info.scrollY}`);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await sleep(400);
+  await page.click('.hero-index-item[data-chapter-link="sports"]');
+  await sleep(1600);
+  info = await page.evaluate(() => ({ hash: location.hash, activeId: document.activeElement.id, search: location.search }));
+  assert.equal(info.activeId, 'wall');
+  assert.equal(info.search, '?chapter=sports', 'setting the hash must not drop the chapter query');
+  assert.equal(info.hash, '#wall');
+  await context.close();
+});
+
 test('hero intro and scroll reveals finish with fully visible elements', async () => {
   const { context, page, diag } = await openPage(browser, server.url);
   await sleep(1500);

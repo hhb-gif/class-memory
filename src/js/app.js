@@ -239,7 +239,7 @@
     btn.className = 'film-item';
     btn.dataset.id = photo.id;
     btn.setAttribute('aria-label', '查看大图：NO.' + photo.no);
-    if (isClone) btn.tabIndex = -1;
+    btn.tabIndex = -1; // roving tabindex is assigned after rendering
 
     var img = document.createElement('img');
     img.src = photo.thumb.src;
@@ -268,11 +268,19 @@
     $$('.film-row').forEach(function (row, rowIndex) {
       var track = $('.film-track', row);
       if (!track) return;
+      var isRowB = rowIndex % 2 === 1;
       // Row B starts halfway through the sequence so the two rows never line up vertically.
-      var offset = rowIndex % 2 === 1 ? Math.floor(photos.length / 2) : 0;
+      var offset = isRowB ? Math.floor(photos.length / 2) : 0;
       track.textContent = '';
-      track.appendChild(buildFilmGroup(false, offset));
-      track.appendChild(buildFilmGroup(true, offset));
+      if (isRowB) {
+        // Row B animates from translateX(-50%) to 0, so its first frame shows the SECOND group.
+        // Put the aria-hidden duplicate first and the real, focusable group second.
+        track.appendChild(buildFilmGroup(true, offset));
+        track.appendChild(buildFilmGroup(false, offset));
+      } else {
+        track.appendChild(buildFilmGroup(false, offset));
+        track.appendChild(buildFilmGroup(true, offset));
+      }
     });
   }
 
@@ -300,12 +308,42 @@
     });
   }
 
+  function initFilmRoving() {
+    $$('.film-row').forEach(function (row) {
+      var real = $$('.film-group:not([aria-hidden]) .film-item', row);
+      real.forEach(function (btn, index) { btn.tabIndex = index === 0 ? 0 : -1; });
+    });
+  }
+
   function initFilmstrip() {
     var toggle = $('#film-toggle');
     if (!toggle) return;
+    initFilmRoving();
     measureFilm();
     if (reducedMotion) setFilmPaused(true);
     toggle.addEventListener('click', function () { setFilmPaused(!isFilmPaused()); });
+
+    var rows = $('.film-rows');
+    if (rows) {
+      rows.addEventListener('keydown', function (event) {
+        var btn = event.target.closest ? event.target.closest('.film-item') : null;
+        if (!btn) return;
+        var group = btn.closest('.film-group:not([aria-hidden])');
+        if (!group) return;
+        var items = $$('.film-item', group);
+        var index = items.indexOf(btn);
+        var next = -1;
+        if (event.key === 'ArrowRight') next = (index + 1) % items.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + items.length) % items.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = items.length - 1;
+        if (next < 0) return;
+        event.preventDefault();
+        items.forEach(function (item, i) { item.tabIndex = i === next ? 0 : -1; });
+        items[next].focus({ preventScroll: true });
+      });
+    }
+
     var resizeTimer = null;
     window.addEventListener('resize', function () {
       window.clearTimeout(resizeTimer);
@@ -355,10 +393,11 @@
     }
     preloadNeighbours();
     afterShowPhoto();
+    restartKenBurns();
   }
 
   function stepPhoto(delta) {
-    if (!dialog || !dialog.open) return;
+    if (!dialog || !isDialogOpen()) return;
     if (state.play === 'playing') {
       showPhoto(state.lbIndex + delta);
       scheduleNext();
@@ -368,6 +407,10 @@
       if (state.play === 'ended') setPlayState('idle');
       showPhoto(state.lbIndex + delta);
     }
+  }
+
+  function isDialogOpen() {
+    return !!dialog && (dialog.open === true || dialog.hasAttribute('open'));
   }
 
   function openLightbox(id, trigger) {
@@ -381,15 +424,43 @@
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
     } else {
+      // Fallback for browsers without <dialog>.showModal (e.g. Safari 15.0-15.3):
+      // the dialog is fixed + z-index 200, Esc is handled in keydown, close() goes through closeLightbox().
       dialog.setAttribute('open', '');
+      var closeBtn = $('#lb-close');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
     document.documentElement.classList.add('lb-open');
     if (lenis) lenis.stop();
   }
 
   function closeLightbox() {
-    if (!dialog || !dialog.open) return;
-    dialog.close();
+    if (!dialog || !isDialogOpen()) return;
+    if (typeof dialog.close === 'function') {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+      handleLightboxClosed();
+    }
+  }
+
+  /* On phones the side arrows would cover the photo, so they move into the bottom action bar. */
+  function placeArrows() {
+    var actions = $('.lb-actions');
+    var stage = $('#lb-stage');
+    var prev = $('#lb-prev');
+    var next = $('#lb-next');
+    if (!actions || !stage || !prev || !next) return;
+    var compact = window.matchMedia('(max-width: 767px)').matches;
+    if (compact) {
+      if (prev.parentNode !== actions) {
+        actions.insertBefore(prev, actions.firstChild);
+        actions.appendChild(next);
+      }
+    } else if (prev.parentNode !== stage) {
+      stage.insertBefore(prev, stage.firstChild);
+      stage.appendChild(next);
+    }
   }
 
   function handleLightboxClosed() {
@@ -398,6 +469,8 @@
     stopPlay();
     var target = lastTrigger;
     lastTrigger = null;
+    // Never hand focus to an aria-hidden duplicate film item; the pause/play button is always visible.
+    if (target && target.closest && target.closest('.film-group[aria-hidden="true"]')) target = $('#film-toggle');
     if (target && target.isConnected && target.offsetParent !== null) {
       target.focus({ preventScroll: true });
     } else {
@@ -431,7 +504,8 @@
     if (film) {
       film.addEventListener('click', function (event) {
         var btn = event.target.closest ? event.target.closest('.film-item') : null;
-        if (!btn || btn.closest('.film-group[aria-hidden="true"]')) return;
+        if (!btn) return;
+        // aria-hidden duplicates are still clickable for pointer users; focus return is remapped below.
         openLightbox(btn.dataset.id, btn);
       });
     }
@@ -440,6 +514,12 @@
     $('#lb-prev').addEventListener('click', function () { stepPhoto(-1); });
     $('#lb-next').addEventListener('click', function () { stepPhoto(1); });
     $('#lb-play').addEventListener('click', handlePlayButton);
+
+    placeArrows();
+    var compactMq = window.matchMedia('(max-width: 767px)');
+    if (typeof compactMq.addEventListener === 'function') compactMq.addEventListener('change', placeArrows);
+    else if (typeof compactMq.addListener === 'function') compactMq.addListener(placeArrows);
+    window.addEventListener('resize', placeArrows);
 
     dialog.addEventListener('click', function (event) {
       if (isBackdropTarget(event.target)) closeLightbox();
@@ -452,6 +532,9 @@
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
         stepPhoto(-1);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeLightbox();
       } else if (event.code === 'Space' || event.key === ' ') {
         event.preventDefault();
         handlePlayButton();
@@ -518,10 +601,22 @@
     }
   }
 
+  /* (Re)starts the slow zoom on the current <img>; removing and re-adding the class restarts the keyframes.
+     Called whenever the photo changes while playing, otherwise the animation would stay at its 1.06 end state. */
+  function restartKenBurns() {
+    var img = $('#lb-img');
+    if (!img) return;
+    img.classList.remove('is-kenburns');
+    if (state.play === 'playing' && !reducedMotion) {
+      img.style.setProperty('--autoplay-ms', AUTOPLAY_MS + 'ms');
+      void img.offsetWidth;
+      img.classList.add('is-kenburns');
+    }
+  }
+
   function setPlayState(next) {
     state.play = next;
     var btn = $('#lb-play');
-    var img = $('#lb-img');
     var status = $('#lb-status');
     if (next !== 'playing') clearPlayTimer();
     if (dialog) {
@@ -534,14 +629,7 @@
         next === 'playing' ? '暂停' : next === 'paused' ? '继续' : next === 'ended' ? '重播' : '自动放映';
     }
     if (status) status.textContent = next === 'ended' ? '放映结束' : next === 'paused' ? '已暂停' : '';
-    if (img) {
-      img.classList.remove('is-kenburns');
-      if (next === 'playing' && !reducedMotion) {
-        img.style.setProperty('--autoplay-ms', AUTOPLAY_MS + 'ms');
-        void img.offsetWidth;
-        img.classList.add('is-kenburns');
-      }
-    }
+    restartKenBurns();
   }
 
   function scheduleNext() {
@@ -559,7 +647,7 @@
   }
 
   function startPlay() {
-    if (!dialog || !dialog.open) return;
+    if (!dialog || !isDialogOpen()) return;
     if (state.play === 'ended' || state.lbIndex >= photos.length - 1) showPhoto(0);
     AUTOPLAY_MS = autoplayMs();
     setPlayState('playing');
@@ -584,7 +672,7 @@
   }
 
   function handlePlayButton() {
-    if (!dialog || !dialog.open) return;
+    if (!dialog || !isDialogOpen()) return;
     if (state.play === 'playing') pausePlay();
     else if (state.play === 'paused') resumePlay();
     else startPlay();
@@ -608,7 +696,21 @@
       // Pass an absolute document offset rather than the element: Lenis resolves element targets
       // against its internal scroll position, which can lag behind programmatic native scrolls.
       var top = Math.max(0, target.getBoundingClientRect().top + window.scrollY);
-      lenis.scrollTo(top, { duration: 1.05, force: true });
+      lenis.scrollTo(top, {
+        duration: 1.05,
+        force: true,
+        onComplete: function () {
+          // Native anchors move the hash and focus the target; do the same so the next Tab
+          // continues from the destination instead of jumping back to the link at the top.
+          try {
+            var url = new URL(window.location.href);
+            url.hash = hash;
+            window.history.replaceState(null, '', url.toString());
+          } catch (err) { /* hash sync is a nicety */ }
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        },
+      });
     });
   }
 

@@ -11,6 +11,7 @@ Reads content/photos.json (visible photos only) and raw/raw-meta.json, writes:
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
 import shutil
@@ -51,7 +52,11 @@ def strip_exif_original(src: Path, dst: Path, ext: str) -> bool:
 
 def main() -> int:
     photos = [p for p in json.loads(PHOTOS.read_text(encoding="utf-8")) if not p.get("hidden")]
-    raw_meta = {m["file"]: m for m in json.loads(RAW_META.read_text(encoding="utf-8"))}
+    # raw-meta.json is only a cache written by fetch_photos.py for downloaded sources.
+    # Manually added photos (dropped into raw/ + listed in photos.json) are measured and hashed here.
+    raw_meta = {}
+    if RAW_META.exists():
+        raw_meta = {m["file"]: m for m in json.loads(RAW_META.read_text(encoding="utf-8"))}
 
     OUT_PHOTOS.mkdir(parents=True, exist_ok=True)
     OUT_ORIGINALS.mkdir(parents=True, exist_ok=True)
@@ -65,7 +70,11 @@ def main() -> int:
     for p in photos:
         pid = p["id"]
         raw_path = ROOT / p["raw"]
-        raw_info = raw_meta[p["raw"]]
+        if not raw_path.exists():
+            print(f"missing raw file for {pid}: {p['raw']}", file=sys.stderr)
+            return 1
+        raw_info = raw_meta.get(p["raw"], {})
+        sha256 = raw_info.get("sha256") or hashlib.sha256(raw_path.read_bytes()).hexdigest()
         ext = raw_path.suffix.lstrip(".").lower()
 
         with Image.open(raw_path) as img:
@@ -102,7 +111,7 @@ def main() -> int:
 
         meta[pid] = {
             "raw": p["raw"],
-            "sha256": raw_info["sha256"],
+            "sha256": sha256,
             "origW": orig_w,
             "origH": orig_h,
             "ext": ext,
