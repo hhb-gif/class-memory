@@ -46,6 +46,7 @@ test('Lenis initializes only when motion is allowed; reduced motion shows everyt
 
 test('hero CTA scrolls to the film strip; chapter links filter and scroll to the wall', async () => {
   const { context, page } = await openPage(browser, server.url);
+  await sleep(1300); // let the cover intro settle, like a real visitor would
   await page.click('.hero-cta');
   await sleep(1300);
   const filmTop = await page.evaluate(() => document.querySelector('#film').getBoundingClientRect().top);

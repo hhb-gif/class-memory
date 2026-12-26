@@ -605,7 +605,10 @@
       var target = document.getElementById(hash.slice(1));
       if (!target || !lenis) return;
       event.preventDefault();
-      lenis.scrollTo(target, { duration: 1.05 });
+      // Pass an absolute document offset rather than the element: Lenis resolves element targets
+      // against its internal scroll position, which can lag behind programmatic native scrolls.
+      var top = Math.max(0, target.getBoundingClientRect().top + window.scrollY);
+      lenis.scrollTo(top, { duration: 1.05, force: true });
     });
   }
 
