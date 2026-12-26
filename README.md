@@ -143,10 +143,33 @@ npm test
 ## 部署
 
 1. `npm run all && npm test` 全绿。
-2. 把 **`dist/` 整个目录** 上传到任意静态托管即可（无服务端、无环境变量、无重写规则）：
+2. 把 **`dist/` 整个目录** 上传到任意静态托管即可（无服务端、无环境变量、无重写规则；所有资源都是相对路径，放在子目录下也能跑）：
    - Cloudflare Workers Static Assets / Pages（需绑自有域名，国内访问才稳）；
    - 腾讯云 CloudBase 静态网站托管 / EdgeOne Pages（腾讯云资源包；国内节点 + 自定义域名需 ICP 备案）。
 3. 页面已带 `<meta name="robots" content="noindex, nofollow">`；URL 不带追踪参数即可在班级群里小范围分享。
+
+### GitHub Pages（当前先用这个）
+
+- 线上地址：<https://hhb-gif.github.io/class-memory/>
+- 仓库：<https://github.com/hhb-gif/class-memory>（免费账号的 Pages 必须公开仓库；`main` 是源码，`gh-pages` 分支是 `dist/` 构建产物，页面从 `gh-pages` 根目录发布）。
+- 重新发布（改完内容并 `npm run all && npm test` 之后）：
+
+```powershell
+# 1) 推源码（main）
+git push origin main
+
+# 2) 把新的 dist/ 推到 gh-pages 分支（用一个临时仓库，不污染 main）
+$tmp = Join-Path $env:TEMP "class-memory-pages"
+Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+Copy-Item -Recurse dist $tmp
+git -C $tmp init -b gh-pages
+git -C $tmp add -A
+git -C $tmp -c user.name="hhb-gif" -c user.email="15293421255@163.com" commit -m "deploy: update site"
+git -C $tmp push "https://github.com/hhb-gif/class-memory.git" gh-pages:gh-pages --force
+Remove-Item -Recurse -Force $tmp
+```
+
+- 注意：`gh-pages` 分支里的 `originals/`（62MB）与全部照片对任何能访问 GitHub 的人可见；`github.io` 在中国大陆部分地区/运营商可能打不开或很慢，正式发给全班前建议先用多地测速（itdog）确认，必要时切到自有域名 / 国内托管。
 
 ## 隐私与素材
 

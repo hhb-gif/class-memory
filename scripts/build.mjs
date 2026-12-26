@@ -159,6 +159,8 @@ export async function buildProject(rootDir = defaultRoot) {
 
   const dist = path.join(root, 'dist');
   fs.mkdirSync(path.join(dist, 'data'), { recursive: true });
+  // Tell GitHub Pages to serve the files as-is (no Jekyll processing).
+  fs.writeFileSync(path.join(dist, '.nojekyll'), '', 'utf8');
   fs.writeFileSync(path.join(dist, 'index.html'), rendered, 'utf8');
   fs.writeFileSync(
     path.join(dist, 'data/photos.js'),
