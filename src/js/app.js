@@ -17,6 +17,9 @@
 
   var state = { filter: 'all', lbIndex: -1 };
   var lenis = null;
+  var dialog = null;
+  var lastTrigger = null;
+  var preloaders = [];
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -275,8 +278,163 @@
     window.addEventListener('load', measureFilm);
   }
 
-  /* placeholder hooks filled in by the lightbox / motion tasks */
-  function bindLightbox() {}
+  /* ------------------------------------------------------------------ *
+   * Lightbox: full photo, keyboard, swipe, download original
+   * ------------------------------------------------------------------ */
+
+  function bestSrc(photo) {
+    return (photo.large || photo.mid || photo.thumb).src;
+  }
+
+  function preloadNeighbours() {
+    preloaders = [];
+    [-1, 1].forEach(function (offset) {
+      var neighbour = photos[(state.lbIndex + offset + photos.length) % photos.length];
+      if (!neighbour) return;
+      var img = new Image();
+      img.src = bestSrc(neighbour);
+      preloaders.push(img);
+    });
+  }
+
+  function showPhoto(index) {
+    if (!dialog || !photos.length) return;
+    var photo = photos[(index + photos.length) % photos.length];
+    state.lbIndex = photoIndex(photo.id);
+    var img = $('#lb-img');
+    if (img) {
+      img.src = bestSrc(photo);
+      img.alt = photo.alt;
+      img.width = photo.w;
+      img.height = photo.h;
+    }
+    var no = $('#lb-no');
+    if (no) no.textContent = 'NO.' + photo.no;
+    var chapter = $('#lb-chapter');
+    if (chapter) chapter.textContent = photo.chapterNo + ' ' + photo.chapterName;
+    var dl = $('#lb-download');
+    if (dl) {
+      dl.href = photo.original;
+      dl.setAttribute('download', photo.downloadName);
+    }
+    preloadNeighbours();
+    afterShowPhoto();
+  }
+
+  function stepPhoto(delta) {
+    if (!dialog || !dialog.open) return;
+    showPhoto(state.lbIndex + delta);
+  }
+
+  function openLightbox(id, trigger) {
+    if (!dialog) return;
+    var index = photoIndex(id);
+    if (index < 0) return;
+    lastTrigger = trigger || document.activeElement;
+    showPhoto(index);
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    document.documentElement.classList.add('lb-open');
+    if (lenis) lenis.stop();
+  }
+
+  function closeLightbox() {
+    if (!dialog || !dialog.open) return;
+    dialog.close();
+  }
+
+  function handleLightboxClosed() {
+    document.documentElement.classList.remove('lb-open');
+    if (lenis) lenis.start();
+    stopPlay();
+    var target = lastTrigger;
+    lastTrigger = null;
+    if (target && target.isConnected && target.offsetParent !== null) {
+      target.focus({ preventScroll: true });
+    } else {
+      var activeTab = $('.tab.is-active');
+      if (activeTab) activeTab.focus({ preventScroll: true });
+    }
+  }
+
+  function isBackdropTarget(target) {
+    return (
+      target === dialog ||
+      (target && target.classList && (target.classList.contains('lb-shell') || target.classList.contains('lb-stage')))
+    );
+  }
+
+  function bindLightbox() {
+    dialog = $('#lightbox');
+    if (!dialog) return;
+
+    var grid = $('#wall-grid');
+    if (grid) {
+      grid.addEventListener('click', function (event) {
+        var btn = event.target.closest ? event.target.closest('.card-btn') : null;
+        if (!btn) return;
+        var card = btn.closest('.card');
+        if (card) openLightbox(card.dataset.id, btn);
+      });
+    }
+
+    var film = $('.film-rows');
+    if (film) {
+      film.addEventListener('click', function (event) {
+        var btn = event.target.closest ? event.target.closest('.film-item') : null;
+        if (!btn || btn.closest('.film-group[aria-hidden="true"]')) return;
+        openLightbox(btn.dataset.id, btn);
+      });
+    }
+
+    $('#lb-close').addEventListener('click', closeLightbox);
+    $('#lb-prev').addEventListener('click', function () { stepPhoto(-1); });
+    $('#lb-next').addEventListener('click', function () { stepPhoto(1); });
+
+    dialog.addEventListener('click', function (event) {
+      if (isBackdropTarget(event.target)) closeLightbox();
+    });
+
+    dialog.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepPhoto(1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepPhoto(-1);
+      }
+    });
+
+    dialog.addEventListener('close', handleLightboxClosed);
+
+    var stage = $('#lb-stage');
+    var startX = 0;
+    var startY = 0;
+    var tracking = false;
+    if (stage) {
+      stage.addEventListener('pointerdown', function (event) {
+        if (event.pointerType !== 'touch') return;
+        tracking = true;
+        startX = event.clientX;
+        startY = event.clientY;
+      });
+      stage.addEventListener('pointerup', function (event) {
+        if (!tracking) return;
+        tracking = false;
+        var dx = event.clientX - startX;
+        var dy = event.clientY - startY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) stepPhoto(dx < 0 ? 1 : -1);
+      });
+      stage.addEventListener('pointercancel', function () { tracking = false; });
+    }
+  }
+
+  /* hooks filled in by the slideshow / motion tasks */
+  function stopPlay() {}
+  function afterShowPhoto() {}
   function initMotion() {}
 
   function init() {
