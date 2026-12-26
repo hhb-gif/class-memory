@@ -10,6 +10,6 @@
     "build": "node scripts/build.mjs",
     "all": "python scripts/prepare_assets.py && python scripts/subset_fonts.py && node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
-    "test": "node --test --test-concurrency=1 tests/"
+    "test": "node --test --test-concurrency=1 \"tests/*.test.mjs\""
   }
 }
